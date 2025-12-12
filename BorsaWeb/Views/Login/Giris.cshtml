@@ -1,0 +1,81 @@
+﻿@{
+    Layout = null; // Bu sayfada üst menü görünmesin
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Sisteme Giriş</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.0/dist/cyborg/bootstrap.min.css" />
+    <style>
+        body {
+            background: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-card {
+            background: #111;
+            border: 1px solid #333;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.1);
+        }
+
+        .form-control {
+            background: #222;
+            border: 1px solid #444;
+            color: white;
+        }
+
+            .form-control:focus {
+                background: #222;
+                color: white;
+                border-color: #00ff9d;
+                box-shadow: 0 0 10px rgba(0, 255, 157, 0.2);
+            }
+
+        .btn-giris {
+            background: #00ff9d;
+            color: black;
+            font-weight: bold;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+            .btn-giris:hover {
+                background: white;
+                box-shadow: 0 0 15px #00ff9d;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h2 class="text-center mb-4" style="color: #00ff9d;">🔒 BorsaWeb</h2>
+
+        @if (ViewBag.Hata != null)
+        {
+            <div class="alert alert-danger text-center">@ViewBag.Hata</div>
+        }
+
+        <form asp-action="GirisYap" method="post">
+            <div class="mb-3">
+                <label class="form-label text-muted">Kullanıcı Adı</label>
+                <input type="text" name="kadi" class="form-control" placeholder="admin" required />
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-muted">Şifre</label>
+                <input type="password" name="sifre" class="form-control" placeholder="1234" required />
+            </div>
+            <button type="submit" class="btn btn-giris btn-lg">GİRİŞ YAP</button>
+        </form>
+    </div>
+
+</body>
+</html>

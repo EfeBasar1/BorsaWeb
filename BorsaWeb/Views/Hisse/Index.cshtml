@@ -1,0 +1,142 @@
+﻿@model List<BorsaWeb.Models.Hisse>
+@using BorsaWeb.Models
+
+@{
+    ViewData["Title"] = "Portföyüm";
+    double toplamKar = (double)ViewBag.ToplamKarZarar;
+    string genelDurumRengi = toplamKar >= 0 ? "#00ff9d" : "#ff5252";
+    string genelIsaret = toplamKar >= 0 ? "+" : "";
+
+    // Haberleri alalım
+    List<Haber> haberler = ViewBag.Haberler as List<Haber>;
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container mt-4">
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm" style="background-color: #0d0d0d; border-bottom: 2px solid #00ff9d !important;">
+                <div class="card-body py-2 d-flex justify-content-center align-items-center text-white">
+                    <span class="me-4 d-flex align-items-center"><span class="badge bg-success me-2">USD</span> <span class="fw-bold text-success fs-5">@ViewBag.Dolar TL</span></span>
+                    <span class="d-flex align-items-center"><span class="badge bg-primary me-2">EUR</span> <span class="fw-bold text-primary fs-5">@ViewBag.Euro TL</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-5">
+            <div class="card shadow-lg border-0 h-100" style="background: linear-gradient(135deg, #111 0%, #1a1a1a 100%); border-left: 5px solid @genelDurumRengi !important;">
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase text-muted mb-1" style="font-size: 0.8rem;">Toplam Varlık</h6>
+                    <h2 class="fw-bold text-white mb-0" style="text-shadow: 0 0 10px rgba(255,255,255,0.1);">@(((double)ViewBag.ToplamPara).ToString("N2")) <span class="fs-6 text-muted">TL</span></h2>
+                    <div class="mt-1 mb-4 font-monospace" style="font-size: 1.2rem; color: #888;">≈ $ @(((double)ViewBag.ToplamDolarVarlik).ToString("N2"))</div>
+                    <div class="d-flex align-items-center border-top border-secondary pt-3">
+                        <div>
+                            <h6 class="text-uppercase text-muted mb-1" style="font-size: 0.8rem;">Genel Kâr / Zarar</h6>
+                            <h3 class="fw-bold mb-0" style="color: @genelDurumRengi; text-shadow: 0 0 15px @genelDurumRengi;">@genelIsaret@toplamKar.ToString("N2") TL</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow border-0 mb-3" style="background-color: #1a1a1a;">
+                <div class="card-body"><div style="height: 200px;"><canvas id="portfoyGrafigi"></canvas></div></div>
+            </div>
+        </div>
+    </div>
+
+    @if (haberler != null && haberler.Count > 0)
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow border-0" style="background-color: #111; border: 1px solid #333;">
+                    <div class="card-header bg-dark border-bottom border-secondary d-flex justify-content-between align-items-center">
+                        <h6 class="text-white mb-0 fw-bold">📰 Piyasa Haberleri (Canlı)</h6>
+                        <span class="badge bg-danger blink">CANLI</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            @foreach (var haber in haberler)
+                            {
+                                <a href="@haber.Link" target="_blank" class="list-group-item list-group-item-action bg-dark text-light border-secondary" style="font-size: 0.95rem;">
+                                    <span class="text-info fw-bold me-2">❯</span> @haber.Baslik
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded" style="background-color: #111; border: 1px solid #333;">
+        <h4 class="mb-0 text-white" style="font-weight: 300;"><span style="color: #00ff9d;">❙</span> Portföy Detayı</h4>
+        <div>
+            <a href="/Hisse/Analiz" class="btn btn-sm px-3 me-2 text-white" style="background: linear-gradient(45deg, #00d2ff, #3a7bd5); border:none; border-radius: 20px; font-weight:bold;">🤖 Analiz Et</a>
+            <a href="/Hisse/GecmisIslemler" class="btn btn-outline-info btn-sm px-3 me-2" style="border-radius: 20px;">📜 Geçmiş</a>
+            <a href="/Hisse/PiyasayiGuncelle" class="btn btn-warning btn-sm px-3 me-2" style="border-radius: 20px; font-weight:bold; color:black;">⚡ Piyasayı Oynat</a>
+            <a href="/Hisse/Ekle" class="btn btn-outline-light btn-sm px-4" style="border-radius: 20px;">➕ Yeni Ekle</a>
+        </div>
+    </div>
+
+    <div class="table-responsive mb-5">
+        <table class="table table-borderless table-hover align-middle" style="background-color: #1a1a1a; color: #eee;">
+            <thead style="background-color: #000; border-bottom: 2px solid #333;">
+                <tr class="text-muted small text-uppercase">
+                    <th class="py-3 ps-3">Sembol</th>
+                    <th class="text-end py-3">Adet</th>
+                    <th class="text-end py-3 text-info">Maliyet</th>
+                    <th class="text-end py-3">Güncel Fiyat</th>
+                    <th class="text-center py-3">Kâr/Zarar %</th>
+                    <th class="text-end py-3">Net Kâr (TL)</th>
+                    <th class="text-center py-3 pe-3">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hisse in Model)
+                {
+                    string stil = "color: #bbb;";
+                    if (hisse.KarZararYuzdesi > 0) { stil = "color: #00ff9d; text-shadow: 0 0 8px rgba(0, 255, 157, 0.25); font-weight: bold;"; }
+                    else if (hisse.KarZararYuzdesi < 0) { stil = "color: #ff5252; text-shadow: 0 0 8px rgba(255, 82, 82, 0.25); font-weight: bold;"; }
+
+                    <tr style="border-bottom: 1px solid #2a2a2a;">
+                        <td class="ps-3 fw-bold text-white" style="font-size: 1.1rem;">@hisse.Sembol</td>
+                        <td class="text-end font-monospace">@hisse.Adet</td>
+                        <td class="text-end font-monospace text-info">@hisse.Maliyet.ToString("N2")</td>
+                        <td class="text-end font-monospace text-white">@hisse.Fiyat.ToString("N2")</td>
+                        <td class="text-center" style="@stil font-size: 1.1rem;">% @Math.Abs(hisse.KarZararYuzdesi).ToString("F2")</td>
+                        <td class="text-end font-monospace" style="@stil">@(hisse.NetKarZarar >= 0 ? "+" : "")@hisse.NetKarZarar.ToString("N2")</td>
+                        <td class="text-center pe-3">
+                            <a href="/Hisse/Grafik/@hisse.Sembol" class="btn btn-sm btn-outline-primary me-1" style="border-radius: 20px;">📈 Grafik</a>
+                            <a href="/Hisse/Sat/@hisse.Id" class="btn btn-sm fw-bold" style="background-color: #00ff9d; color: black; border-radius: 20px;" onclick="return confirm('Satılsın mı?');">💰 Sat</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const etiketler = @Html.Raw(Json.Serialize(ViewBag.Semboller));
+    const veriler = @Html.Raw(Json.Serialize(ViewBag.Degerler));
+    const ctx = document.getElementById('portfoyGrafigi').getContext('2d');
+    new Chart(ctx, { type: 'doughnut', data: { labels: etiketler, datasets: [{ data: veriler, backgroundColor: ['#00ff9d', '#2980b9', '#9b59b6', '#f1c40f', '#e74c3c', '#ecf0f1'], borderColor: '#1a1a1a', borderWidth: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#ccc', font: { size: 11 }, boxWidth: 12 } } }, layout: { padding: 0 } } });
+</script>
+
+<style>
+    /* Haberler için yanıp sönme efekti */
+    .blink {
+        animation: blinker 1.5s linear infinite;
+    }
+    @@keyframes blinker {
+        50% {
+            opacity: 0;
+        }
+    }
+</style>

@@ -1,0 +1,52 @@
+﻿@model BorsaWeb.Models.Hisse
+@{
+    ViewData["Title"] = "Yeni Hisse";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0" style="background-color: #1a1a1a; border: 1px solid #333;">
+                <div class="card-header border-bottom border-secondary bg-dark">
+                    <h4 class="mb-0 text-white">✍️ Yeni Hisse Girişi</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Ekle" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Sembol</label>
+                            <input type="text" name="Sembol" class="form-control bg-dark text-white border-secondary" required placeholder="Örn: THYAO" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Şirket Adı</label>
+                            <input type="text" name="SirketAdi" class="form-control bg-dark text-white border-secondary" required />
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted">Adet</label>
+                                <input type="number" name="Adet" class="form-control bg-dark text-white border-secondary" required />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted">Güncel Fiyat</label>
+                                <input type="number" name="Fiyat" class="form-control bg-dark text-white border-secondary" step="any" required />
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold" style="color: #00ff9d;">Alış Maliyeti (Birim)</label>
+                            <input type="number" name="Maliyet" class="form-control bg-dark text-white"
+                                   style="border: 1px solid #00ff9d;" step="any" required placeholder="Kaç TL'den aldın?" />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-lg fw-bold" style="background-color: #00ff9d; color: #000;">
+                                ✅ Portföye Ekle
+                            </button>
+                            <a href="/Hisse" class="btn btn-outline-secondary">İptal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

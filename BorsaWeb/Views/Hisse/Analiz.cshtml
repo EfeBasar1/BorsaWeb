@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "Akıllı Analiz";
+    List<string> tavsiyeler = ViewBag.Tavsiyeler;
+}
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-white">
+                <span style="color: #00d2ff;">🤖 Robo-Advisor</span> Portföy Analizi
+            </h2>
+            <p class="text-muted">Yapay zeka algoritmaları portföyünü taradı ve senin için şu notları çıkardı:</p>
+        </div>
+        <a href="/Hisse/Index" class="btn btn-outline-light px-4" style="border-radius: 20px;">
+            ⬅️ Geri Dön
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+
+            @foreach (var not in tavsiyeler)
+            {
+                // Mesajın türüne göre renk belirliyoruz
+                string stil = "border-left: 5px solid #00d2ff;"; // Mavi (Varsayılan)
+                string arkaPlan = "#111";
+
+                if (not.Contains("Risk"))
+                {
+                    stil = "border-left: 5px solid #ff5252;"; // Kırmızı (Risk)
+                    arkaPlan = "#1a0505";
+                }
+                else if (not.Contains("Kâr"))
+                {
+                    stil = "border-left: 5px solid #00ff9d;"; // Yeşil (Fırsat)
+                    arkaPlan = "#051a0f";
+                }
+
+                <div class="card shadow-sm mb-3 border-0" style="background-color: @arkaPlan; @stil">
+                    <div class="card-body">
+                        <p class="mb-0 text-white" style="font-size: 1.1rem;">
+                            @Html.Raw(not.Replace("**", "<b>").Replace("**", "</b>"))
+                        </p>
+                    </div>
+                </div>
+            }
+
+            <div class="text-center mt-4 text-muted">
+                <small>⚠️ Bu analizler matematiksel algoritmalarla üretilmiştir. Yatırım tavsiyesi değildir.</small>
+            </div>
+
+        </div>
+    </div>
+</div>
