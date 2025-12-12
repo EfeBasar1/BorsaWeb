@@ -6,8 +6,6 @@
     double toplamKar = (double)ViewBag.ToplamKarZarar;
     string genelDurumRengi = toplamKar >= 0 ? "#00ff9d" : "#ff5252";
     string genelIsaret = toplamKar >= 0 ? "+" : "";
-
-    // Haberleri alalım
     List<Haber> haberler = ViewBag.Haberler as List<Haber>;
 }
 
@@ -42,7 +40,6 @@
                 </div>
             </div>
         </div>
-
         <div class="col-md-7">
             <div class="card shadow border-0 mb-3" style="background-color: #1a1a1a;">
                 <div class="card-body"><div style="height: 200px;"><canvas id="portfoyGrafigi"></canvas></div></div>
@@ -77,7 +74,11 @@
     <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded" style="background-color: #111; border: 1px solid #333;">
         <h4 class="mb-0 text-white" style="font-weight: 300;"><span style="color: #00ff9d;">❙</span> Portföy Detayı</h4>
         <div>
-            <a href="/Hisse/Analiz" class="btn btn-sm px-3 me-2 text-white" style="background: linear-gradient(45deg, #00d2ff, #3a7bd5); border:none; border-radius: 20px; font-weight:bold;">🤖 Analiz Et</a>
+            <a href="/Hisse/ExcelIndir" class="btn btn-sm btn-success px-3 me-2" style="border-radius: 20px; font-weight:bold;">
+                📥 Excel Raporu
+            </a>
+
+            <a href="/Hisse/Analiz" class="btn btn-sm px-3 me-2 text-white" style="background: linear-gradient(45deg, #00d2ff, #3a7bd5); border:none; border-radius: 20px; font-weight:bold;">🤖 Analiz</a>
             <a href="/Hisse/GecmisIslemler" class="btn btn-outline-info btn-sm px-3 me-2" style="border-radius: 20px;">📜 Geçmiş</a>
             <a href="/Hisse/PiyasayiGuncelle" class="btn btn-warning btn-sm px-3 me-2" style="border-radius: 20px; font-weight:bold; color:black;">⚡ Piyasayı Oynat</a>
             <a href="/Hisse/Ekle" class="btn btn-outline-light btn-sm px-4" style="border-radius: 20px;">➕ Yeni Ekle</a>
@@ -130,10 +131,10 @@
 </script>
 
 <style>
-    /* Haberler için yanıp sönme efekti */
     .blink {
         animation: blinker 1.5s linear infinite;
     }
+
     @@keyframes blinker {
         50% {
             opacity: 0;
