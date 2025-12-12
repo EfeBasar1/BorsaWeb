@@ -74,13 +74,16 @@
     <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded" style="background-color: #111; border: 1px solid #333;">
         <h4 class="mb-0 text-white" style="font-weight: 300;"><span style="color: #00ff9d;">❙</span> Portföy Detayı</h4>
         <div>
-            <a href="/Hisse/ExcelIndir" class="btn btn-sm btn-success px-3 me-2" style="border-radius: 20px; font-weight:bold;">
-                📥 Excel Raporu
+            <a href="/Hisse/ExcelIndir" onclick="basariliMesaj('Excel Raporu İndiriliyor...')" class="btn btn-sm btn-success px-3 me-2" style="border-radius: 20px; font-weight:bold;">
+                📥 Excel
             </a>
 
-            <a href="/Hisse/Analiz" class="btn btn-sm px-3 me-2 text-white" style="background: linear-gradient(45deg, #00d2ff, #3a7bd5); border:none; border-radius: 20px; font-weight:bold;">🤖 Analiz</a>
+            <a href="/Hisse/Analiz" onclick="yukleniyorMesaj('Yapay Zeka Portföyünü İnceliyor...')" class="btn btn-sm px-3 me-2 text-white" style="background: linear-gradient(45deg, #00d2ff, #3a7bd5); border:none; border-radius: 20px; font-weight:bold;">🤖 Analiz</a>
+
             <a href="/Hisse/GecmisIslemler" class="btn btn-outline-info btn-sm px-3 me-2" style="border-radius: 20px;">📜 Geçmiş</a>
-            <a href="/Hisse/PiyasayiGuncelle" class="btn btn-warning btn-sm px-3 me-2" style="border-radius: 20px; font-weight:bold; color:black;">⚡ Piyasayı Oynat</a>
+
+            <a href="/Hisse/PiyasayiGuncelle" onclick="yukleniyorMesaj('Piyasa Verileri Güncelleniyor...')" class="btn btn-warning btn-sm px-3 me-2" style="border-radius: 20px; font-weight:bold; color:black;">⚡ Piyasayı Oynat</a>
+
             <a href="/Hisse/Ekle" class="btn btn-outline-light btn-sm px-4" style="border-radius: 20px;">➕ Yeni Ekle</a>
         </div>
     </div>
@@ -114,7 +117,11 @@
                         <td class="text-end font-monospace" style="@stil">@(hisse.NetKarZarar >= 0 ? "+" : "")@hisse.NetKarZarar.ToString("N2")</td>
                         <td class="text-center pe-3">
                             <a href="/Hisse/Grafik/@hisse.Sembol" class="btn btn-sm btn-outline-primary me-1" style="border-radius: 20px;">📈 Grafik</a>
-                            <a href="/Hisse/Sat/@hisse.Id" class="btn btn-sm fw-bold" style="background-color: #00ff9d; color: black; border-radius: 20px;" onclick="return confirm('Satılsın mı?');">💰 Sat</a>
+
+                            <button onclick="satisOnayi(@hisse.Id, '@hisse.Sembol')" class="btn btn-sm fw-bold"
+                                    style="background-color: #00ff9d; color: black; border-radius: 20px;">
+                                💰 Sat
+                            </button>
                         </td>
                     </tr>
                 }
@@ -124,10 +131,68 @@
 </div>
 
 <script>
+    // GRAFİK AYARLARI
     const etiketler = @Html.Raw(Json.Serialize(ViewBag.Semboller));
     const veriler = @Html.Raw(Json.Serialize(ViewBag.Degerler));
     const ctx = document.getElementById('portfoyGrafigi').getContext('2d');
     new Chart(ctx, { type: 'doughnut', data: { labels: etiketler, datasets: [{ data: veriler, backgroundColor: ['#00ff9d', '#2980b9', '#9b59b6', '#f1c40f', '#e74c3c', '#ecf0f1'], borderColor: '#1a1a1a', borderWidth: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#ccc', font: { size: 11 }, boxWidth: 12 } } }, layout: { padding: 0 } } });
+
+    // --- YENİ: SWEETALERT FONKSİYONLARI ---
+
+    // 1. SATIŞ ONAYI PENCERESİ
+    function satisOnayi(id, sembol) {
+        Swal.fire({
+            title: sembol + ' Satılsın mı?',
+            text: "Bu hisseyi satıp kârı/zararı kasaya işlemek üzeresin!",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#00ff9d',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Evet, Sat!',
+            cancelButtonText: 'İptal',
+            background: '#1a1a1a',
+            color: '#fff',
+            iconColor: '#00ff9d'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Onay verilirse satış linkine git
+                window.location.href = "/Hisse/Sat/" + id;
+            }
+        })
+    }
+
+    // 2. YÜKLENİYOR EFEKTİ (Analiz ve Güncelleme İçin)
+    function yukleniyorMesaj(mesaj) {
+        let timerInterval;
+        Swal.fire({
+            title: mesaj,
+            html: 'İşlem gerçekleştiriliyor, lütfen bekle...',
+            timer: 4000, // 4 saniye göster
+            timerProgressBar: true,
+            background: '#1a1a1a',
+            color: '#fff',
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+    }
+
+    // 3. BASİT BİLGİ MESAJI (Excel İçin)
+    function basariliMesaj(mesaj) {
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            background: '#00ff9d',
+            color: '#000'
+        });
+        Toast.fire({
+            icon: 'success',
+            title: mesaj
+        });
+    }
 </script>
 
 <style>
